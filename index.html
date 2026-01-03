@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الإدارة المركزية</title>
+    <style>
+        body { background: #000; color: #00ff41; font-family: 'Courier New', monospace; margin: 0; overflow: hidden; }
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.3; }
+
+        /* شاشة العرض للجميع */
+        .display-screen {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+        }
+
+        .terminal {
+            width: 90%; max-width: 500px; border: 1px solid #00ff41;
+            background: rgba(0, 15, 0, 0.9); padding: 20px; position: relative;
+        }
+
+        /* لوحة التحكم (مخفية في البداية) */
+        #admin-panel { display: none; margin-top: 20px; border-top: 1px dashed #00ff41; padding-top: 15px; }
+
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button {
+            background: transparent; border: 1px solid #00ff41; color: #00ff41;
+            padding: 10px; cursor: pointer; font-family: inherit;
+        }
+        button:active { background: #00ff41; color: #000; }
+
+        /* الزر السري (غير مرئي) */
+        .secret-trigger {
+            position: absolute; top: 0; right: 0; width: 30px; height: 30px; cursor: default;
+        }
+
+        #log { height: 100px; overflow: hidden; font-size: 13px; margin-bottom: 10px; color: #00ff41; }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="display-screen">
+    <div class="terminal">
+        <div class="secret-trigger" onclick="checkAdmin()"></div>
+
+        <div id="status-text">STATUS: MONITORING_MODE</div>
+        <div id="log">> جاري فحص النظام... <br>> الاتصال مستقر...</div>
+
+        <div id="admin-panel">
+            <div style="color: yellow; margin-bottom: 10px;">[ لوحة القائد الأعلى ]</div>
+            <div class="btn-grid">
+                <button onclick="adminAction('جاري اختراق قاعدة البيانات...')">اختراق القاعدة</button>
+                <button onclick="adminAction('جاري إيقاف جميع الأجهزة...')">تعطيل الأجهزة</button>
+                <button onclick="adminAction('جاري سحب الملفات السرية...')">سحب الملفات</button>
+                <button onclick="adminAction('تفعيل وضع التدمير الذاتي...')">تدمير ذاتي</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // كود الماتريكس
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const alphabet = "01010101";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const rain = Array(Math.floor(columns)).fill(1);
+
+    function draw() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0F0"; ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < rain.length; i++) {
+            const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            ctx.fillText(text, i * fontSize, rain[i] * fontSize);
+            if (rain[i] * fontSize > canvas.height && Math.random() > 0.975) rain[i] = 0;
+            rain[i]++;
+        }
+    }
+    setInterval(draw, 35);
+
+    // نظام الدخول السري
+    let clickCount = 0;
+    function checkAdmin() {
+        clickCount++;
+        if (clickCount === 3) { // إذا ضغطت 3 مرات يفتح التحكم
+            document.getElementById('admin-panel').style.display = 'block';
+            document.getElementById('status-text').innerText = "STATUS: ADMIN_CONNECTED";
+            document.getElementById('status-text').style.color = "yellow";
+            alert("مرحباً بك أيها القائد. لوحة التحكم جاهزة.");
+        }
+    }
+
+    function adminAction(msg) {
+        const log = document.getElementById('log');
+        log.innerHTML = `> ${msg} <br>` + log.innerHTML;
+    }
+</script>
+</body>
+</html>
